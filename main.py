@@ -477,7 +477,9 @@ def google_callback(
         raise HTTPException(status_code=400, detail="Google token exchange failed")
     tokens = response.json()
 
-    access_token = tokens["access_token"]
+    access_token = tokens.get("access_token")
+    if not access_token:
+        raise HTTPException(status_code=400, detail="Google did not return an access token")
 
     userinfo_response = httpx.get(
         "https://openidconnect.googleapis.com/v1/userinfo",
