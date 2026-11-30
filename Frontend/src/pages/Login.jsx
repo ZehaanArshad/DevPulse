@@ -3,9 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { login } from '../api/api'
 import { BASE_URL } from '../api/client'
 import { FcGoogle } from 'react-icons/fc'
-import { FaGithub, FaFacebook } from 'react-icons/fa'
+import { FaGithub } from 'react-icons/fa'
 import logo from '../assets/logo.gif'
-import lineAnimation from '../assets/lineAnimation.gif'
 import loginimg from '../assets/logo.gif'
 
 
