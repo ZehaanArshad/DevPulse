@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { FcGoogle } from 'react-icons/fc'
-import { FaGithub, FaFacebook } from 'react-icons/fa'
+import { FaGithub } from 'react-icons/fa'
 import logo from '../assets/logo.gif'
-import lineAnimation from '../assets/lineAnimation.gif'
 import signupimg from '../assets/logo.gif'
 import { useNavigate } from 'react-router-dom'
 import { signup, login } from '../api/api'
@@ -25,19 +24,24 @@ async function handleSubmit(e) {
   e.preventDefault()
   setError('')
 
+  if (userName.trim().length < 3) {
+    setError('Username must be at least 3 characters')
+    return
+  }
+
   if (password !== confirm) {
     setError('Passwords do not match')
     return
   }
 
   if (password.length < 8 || password.length > 64) {
-    setError('Password 8 se 64 characters ke beech hona chahiye')
+    setError('Password must be between 8 and 64 characters')
     return
   }
 
   try {
     setLoading(true)
-    await signup(userName, email.trim(), password)
+    await signup(userName.trim(), email.trim(), password)
     await login(email.trim(), password)
     navigate('/')
   } catch (err) {
