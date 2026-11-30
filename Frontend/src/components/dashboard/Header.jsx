@@ -2,7 +2,6 @@ import logo from '../../assets/logo.gif'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { isLoggedIn, clearToken } from '../../api/auth'
 import PlatformStrip from './PlatformStrip'
-import lineAnimation from '../../assets/lineAnimation.gif'
 
 const tabs = [
   { id: 'problem-solving', title: 'Problem Solving Stats', to: '/' },

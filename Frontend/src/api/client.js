@@ -32,9 +32,14 @@ export async function apiFetch(path, options = {}) {
       window.location.href = '/login'
     }
 
-    const error = new Error(data?.detail ?? 'Something went wrong')
+    // FastAPI validation errors (422) send detail as a list of {msg, loc, ...}
+    const detail = Array.isArray(data?.detail)
+      ? data.detail.map((d) => d.msg).join(', ')
+      : data?.detail
+
+    const error = new Error(detail || 'Something went wrong')
     error.status = response.status
-    error.detail = data?.detail
+    error.detail = detail
     throw error
   }
 

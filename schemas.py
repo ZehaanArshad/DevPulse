@@ -11,7 +11,9 @@ class UserCreate(BaseModel):
 
 class ProfileCreate(BaseModel):
     platform: Literal["codeforces", "leetcode", "atcoder", "github"]
-    handle: str
+    # Letters, digits, _ . - only: blocks empty handles, spaces, and things like
+    # "a;b" (Codeforces user.info treats ";" as "several handles").
+    handle: str = Field(min_length=1, max_length=50, pattern=r"^[A-Za-z0-9_.-]+$")
 
 
 class UserLogin(BaseModel):

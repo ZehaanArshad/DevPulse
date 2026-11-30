@@ -504,6 +504,6 @@ def fetch_codeforces_all(handle: str) -> tuple[Optional[dict], Optional[str]]:
     solved, solved_error = fetch_codeforces_solved(handle)
 
     if solved is None:
-        return stats, fetch_codeforces_solved # partial: rating only, not cached
+        return stats, solved_error  # partial: rating only, not cached
 
     return {**stats, **solved}, None
