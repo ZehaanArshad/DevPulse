@@ -2,6 +2,8 @@
 with fakes, so nothing here uses the network or the real database."""
 from datetime import datetime, timezone
 
+import pytest
+
 import main
 
 TODAY = datetime.now(timezone.utc).date().isoformat()
@@ -89,6 +91,15 @@ def test_link_profile_platform_down_is_503(client, auth, monkeypatch):
 def test_link_profile_unsupported_platform_is_rejected(client, auth):
     user_id, headers = auth
     assert link(client, user_id, headers, "geeksforgeeks", "someone").status_code == 422
+
+
+@pytest.mark.parametrize("bad_handle", ["", "  ", "tourist;Benq", "has space", "x" * 51])
+def test_link_profile_rejects_malformed_handle(client, auth, monkeypatch, bad_handle):
+    user_id, headers = auth
+    monkeypatch.setattr(main, "validate_handle", lambda platform, handle: None)
+
+    assert link(client, user_id, headers, "codeforces", bad_handle).status_code == 422
+    assert client.get(f"/users/{user_id}/profiles", headers=headers).json() == []
 
 
 def test_unlink_profile(client, auth, monkeypatch):
