@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 import cache
+import platforms
 from activity import compute_streaks
 from platforms import atcoder_rank, bucket_from_index, bucket_from_rating
 from topics import merge_topics, normalize
@@ -180,3 +181,24 @@ def test_cache_is_per_platform():
     cache.cached_fetch("leetcode", "same", fetch)
     cache.cached_fetch("atcoder", "same", fetch)
     assert len(fetch.calls) == 2
+
+
+# ---------- fetch_codeforces_all ----------
+
+def test_codeforces_all_partial_returns_reason_string(monkeypatch):
+    # rating works, but the solved-count call is rate limited:
+    # keep the rating, and pass the *reason string* through (it used to return
+    # the function object itself, which reached the frontend as "error": {}).
+    monkeypatch.setattr(platforms, "fetch_codeforces", lambda h: ({"rating": 1500}, None))
+    monkeypatch.setattr(platforms, "fetch_codeforces_solved", lambda h: (None, "rate_limited"))
+
+    stats, error = platforms.fetch_codeforces_all("someone")
+    assert stats == {"rating": 1500}
+    assert error == "rate_limited"
+
+
+def test_codeforces_all_merges_rating_and_solved(monkeypatch):
+    monkeypatch.setattr(platforms, "fetch_codeforces", lambda h: ({"rating": 1500}, None))
+    monkeypatch.setattr(platforms, "fetch_codeforces_solved", lambda h: ({"all": 3}, None))
+
+    assert platforms.fetch_codeforces_all("someone") == ({"rating": 1500, "all": 3}, None)
