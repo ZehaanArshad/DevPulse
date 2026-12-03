@@ -202,3 +202,32 @@ def test_codeforces_all_merges_rating_and_solved(monkeypatch):
     monkeypatch.setattr(platforms, "fetch_codeforces_solved", lambda h: ({"all": 3}, None))
 
     assert platforms.fetch_codeforces_all("someone") == ({"rating": 1500, "all": 3}, None)
+
+
+# ---------- GitHub contribution calendar ----------
+
+class FakeResponse:
+    status_code = 200
+
+    def __init__(self, body):
+        self.body = body
+
+    def json(self):
+        return self.body
+
+
+def test_github_contributions_keeps_only_active_days(monkeypatch):
+    days = [
+        {"date": "2026-11-01", "contributionCount": 0},
+        {"date": "2026-11-02", "contributionCount": 4},
+    ]
+    calendar = {"weeks": [{"contributionDays": days}]}
+    body = {"data": {"user": {"contributionsCollection": {"contributionCalendar": calendar}}}}
+    monkeypatch.setattr(platforms.httpx, "post", lambda *a, **k: FakeResponse(body))
+    assert platforms.fetch_github_contributions("bob") == ({"2026-11-02": 4}, None)
+
+
+def test_github_contributions_graphql_error_returns_reason(monkeypatch):
+    body = {"data": {"user": None}, "errors": [{"message": "nope"}]}
+    monkeypatch.setattr(platforms.httpx, "post", lambda *a, **k: FakeResponse(body))
+    assert platforms.fetch_github_contributions("bob") == (None, "unavailable")
