@@ -75,7 +75,8 @@ export const dashboardData = {
   ],
   devPlatforms: [
     { key: 'github', label: 'GitHub', initials: 'https://cdn-icons-png.flaticon.com/512/25/25231.png', color: 'bg-neutral-900/0', connected: true, url: 'https://github.com', to: '/platform/github' },
-    { key: 'categories', label: 'Categories Repo', initials: 'https://www.svgrepo.com/show/448449/git-repo.svg', color: 'bg-indigo-500/0', connected: false, url: 'https://github.com', to: '/platform/categories' },
+    // Hidden for now:
+    // { key: 'categories', label: 'Categories Repo', initials: 'https://www.svgrepo.com/show/448449/git-repo.svg', color: 'bg-indigo-500/0', connected: false, url: 'https://github.com', to: '/platform/categories' },
   ],
   connectLinks: [
     { key: 'email', label: 'zehaanasgar@gmail.com', initials: 'https://images.icon-icons.com/2642/PNG/512/google_mail_gmail_logo_icon_159346.png', color: 'bg-orange-400/0', connected: false, url: 'mailto:zehaanasgar@gmail.com' },

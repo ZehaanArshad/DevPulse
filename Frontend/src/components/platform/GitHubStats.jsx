@@ -51,7 +51,9 @@ function GitHubStats() {
     )
   }
 
-  const heatmap = buildHeatmap(data.events)
+  // Real contribution calendar if the backend has it, else ~90 days of public events
+  const fullYear = Boolean(data.contributions)
+  const heatmap = buildHeatmap(fullYear ? data.contributions : data.events)
   const activeDays = heatmap.cells.filter((c) => c.count > 0).length
   const languages = (data.languages ?? []).slice(0, 10)
   const topRepos = data.top_repos ?? []
@@ -85,13 +87,15 @@ function GitHubStats() {
         <StatCard label="Forks" value={data.forks ?? 0} />
         <StatCard label="Followers" value={data.followers ?? 0} />
         <StatCard label="Following" value={data.following ?? 0} />
-        <StatCard label="Active Days (90d)" value={activeDays} />
+        <StatCard label={fullYear ? 'Active Days' : 'Active Days (90d)'} value={activeDays} />
       </div>
 
       <div className="px-8 pb-4">
-        <ContributionHeatmap heatmap={heatmap} />
+        <ContributionHeatmap heatmap={heatmap} unit={fullYear ? 'Contribution' : 'Event'} />
         <p className="mt-2 text-sm text-neutral-600">
-          Based on public GitHub activity from roughly the last 90 days.
+          {fullYear
+            ? 'GitHub contributions over the last year.'
+            : 'Based on public GitHub activity from roughly the last 90 days.'}
         </p>
       </div>
 

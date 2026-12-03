@@ -6,7 +6,7 @@ const intensityColor = {
   4: 'bg-green-900',
 }
 
-function ContributionHeatmap({ heatmap }) {
+function ContributionHeatmap({ heatmap, unit = 'Submission' }) {
   const weeks = []
   for (let i = 0; i < heatmap.cells.length; i += 7) {
     weeks.push(heatmap.cells.slice(i, i + 7))
@@ -21,7 +21,7 @@ function ContributionHeatmap({ heatmap }) {
       <div className="flex items-center justify-between mb-4">
         <div className="flex gap-6 text-sm text-neutral-900">
           <span>
-            Submissions <b className="text-[#2061B1]">{heatmap.submissions}</b>
+            {unit}s <b className="text-[#2061B1]">{heatmap.submissions}</b>
           </span>
           <span>
             Max Streak <b className="text-[#2061B1]">{heatmap.maxStreak}</b>
@@ -50,7 +50,7 @@ function ContributionHeatmap({ heatmap }) {
                 <span
                 className="backdrop-blur-sm hidden group-hover:block absolute bottom-full -translate-x-1/3 -translate-y-1/5 z-10 whitespace-nowrap pointer-events-none rounded bg-[#9CC0ED]/50 px-1 py-1 text-xs text-black font-mono shadow-sm shadow-[#9CC0ED] border border-[#9CC0ED]">
                   <div className="font-semibold">
-                    {cell.count} {cell.count === 1 ? 'Submission' : 'Submissions'}
+                    {cell.count} {cell.count === 1 ? unit : `${unit}s`}
                   </div>
                   <div> On {cell.date}</div>
 
@@ -60,6 +60,11 @@ function ContributionHeatmap({ heatmap }) {
 
               ))}
               {/* weeks>week>cell(1 din) */}
+
+              {/* last week can be short: invisible boxes keep its month label at the bottom */}
+              {Array.from({ length: 7 - week.length }, (_, i) => (
+                <div key={`pad-${i}`} className="w-[17px] h-[17px]" />
+              ))}
 
               <div className="relative h-4 mt-1">
               <span className="absolute left-0 text-xs text-neutral-900 whitespace-nowrap">
